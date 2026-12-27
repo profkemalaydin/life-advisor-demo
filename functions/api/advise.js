@@ -114,7 +114,7 @@ ${dilemma}`;
     },
     body: JSON.stringify({
       model: "claude-sonnet-5-5",
-      max_tokens: 1500,
+      max_tokens: 4000,
       stream: true,
       system: SYSTEM_PROMPT,
       messages: [{ role: "user", content: userMessage }],
