@@ -95,3 +95,9 @@ Tune the prompt to your audience. The structure is the product.
 ## 📝 License
 
 MIT — fork it, remix it, build a coaching business with it. Yours to keep.
+
+---
+
+## Spending limit
+
+`/api/advise` is public, so it is limited: 5 requests an hour per visitor, 40 a day in all, counted in the D1 database `life-advisor-limits` (table: `schema.sql`, applied 2026-12-27 with `wrangler d1 execute life-advisor-limits --remote --file schema.sql`). No counter, no paid call. Test: `node --experimental-sqlite limit-test.mjs`.

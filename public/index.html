@@ -36,7 +36,7 @@
         <div class="grid sm:grid-cols-2 gap-4">
           <label class="block">
             <span class="text-sm font-semibold text-slate-700">First name <span class="text-slate-400 font-normal">(optional)</span></span>
-            <input type="text" name="name" placeholder="Sara" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition" />
+            <input type="text" name="name" maxlength="80" placeholder="Sara" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition" />
           </label>
           <label class="block">
             <span class="text-sm font-semibold text-slate-700">Age band</span>
@@ -53,7 +53,7 @@
 
         <label class="block">
           <span class="text-sm font-semibold text-slate-700">Life stage</span>
-          <input type="text" name="lifeStage" required placeholder="e.g. single grad student · married with 2 kids · empty-nester" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition" />
+          <input type="text" name="lifeStage" required maxlength="80" placeholder="e.g. single grad student · married with 2 kids · empty-nester" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition" />
         </label>
 
         <fieldset>
@@ -70,12 +70,12 @@
 
         <label class="block">
           <span class="text-sm font-semibold text-slate-700">What's going on right now?</span>
-          <textarea name="situation" required rows="3" placeholder="A short, honest paragraph. The more specific, the better the advice." class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition resize-none"></textarea>
+          <textarea name="situation" required maxlength="2000" rows="3" placeholder="A short, honest paragraph. The more specific, the better the advice." class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition resize-none"></textarea>
         </label>
 
         <label class="block">
           <span class="text-sm font-semibold text-slate-700">The specific question or dilemma</span>
-          <textarea name="dilemma" required rows="2" placeholder="One thing you're wrestling with. e.g. 'Should I leave my stable job to start a business?'" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition resize-none"></textarea>
+          <textarea name="dilemma" required maxlength="1000" rows="2" placeholder="One thing you're wrestling with. e.g. 'Should I leave my stable job to start a business?'" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:border-slate-500 focus:outline-none transition resize-none"></textarea>
         </label>
 
         <button type="submit" id="submit" class="w-full bg-slate-900 text-white font-semibold py-3 rounded-full hover:bg-slate-800 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed transition">

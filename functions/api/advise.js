@@ -30,6 +30,30 @@ End with **one direct sentence** in its own paragraph: a single question that wo
 
 Keep total response under 600 words. Be warm but economical with language. Address them in second person ("you"). Use their name once at the start of "Your archetype" if they shared one.`;
 
+// This address is public and every call spends the owner's AI credit.
+export const PER_HOUR = 5, PER_DAY_ALL = 40, MAX_BODY = 12000;
+const MAX = { name: 80, ageBand: 40, lifeStage: 80, situation: 2000, dilemma: 1000 };
+
+async function hit(db, k, day) {
+  const row = await db
+    .prepare("INSERT INTO hits (k, n, day) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n")
+    .bind(k, day)
+    .first();
+  return row.n;
+}
+
+// "ok", "visitor" (too many from one place) or "day" (the whole demo is done for today).
+export async function allow(db, ip, now = new Date()) {
+  const iso = now.toISOString(), day = iso.slice(0, 10);
+  // Hashed with the day, so the stored value cannot be tied to a visitor later.
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + "|" + ip));
+  const who = [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  if ((await hit(db, `v|${iso.slice(0, 13)}|${who}`, day)) > PER_HOUR) return "visitor";
+  if ((await hit(db, `all|${day}`, day)) > PER_DAY_ALL) return "day";
+  await db.prepare("DELETE FROM hits WHERE day < ?").bind(day).run();
+  return "ok";
+}
+
 export async function onRequestPost({ request, env }) {
   if (!env.ANTHROPIC_API_KEY) {
     return jsonError(500, "ANTHROPIC_API_KEY is not configured for this Pages project.");
@@ -37,7 +61,9 @@ export async function onRequestPost({ request, env }) {
 
   let body;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > MAX_BODY) return jsonError(413, "That is too long for this demo. Please shorten it.");
+    body = JSON.parse(raw);
   } catch {
     return jsonError(400, "Body must be JSON.");
   }
@@ -47,6 +73,26 @@ export async function onRequestPost({ request, env }) {
   if (!ageBand || !lifeStage || !situation || !dilemma) {
     return jsonError(400, "Missing required fields: ageBand, lifeStage, situation, dilemma.");
   }
+
+  for (const [k, max] of Object.entries(MAX)) {
+    const v = body[k];
+    if (v != null && (typeof v !== "string" || v.length > max)) {
+      return jsonError(400, `Please keep "${k}" under ${max} characters.`);
+    }
+  }
+  if (Array.isArray(domains) && (domains.length > 8 || domains.some((d) => typeof d !== "string" || d.length > 60))) {
+    return jsonError(400, "Please choose the focus domains from the list.");
+  }
+
+  let verdict;
+  try {
+    verdict = await allow(env.LIMITS, request.headers.get("cf-connecting-ip") || "unknown");
+  } catch (e) {
+    console.error("limit check failed", e); // no counter, no paid call
+    return jsonError(503, "The demo is resting. Please try again later.");
+  }
+  if (verdict === "visitor") return jsonError(429, "That is enough for this hour. Please try again later.");
+  if (verdict === "day") return jsonError(429, "The demo has reached its limit for today. Please try again tomorrow.");
 
   const userMessage = `Name: ${name || "(prefers not to say)"}
 Age band: ${ageBand}
@@ -76,8 +122,8 @@ ${dilemma}`;
   });
 
   if (!upstream.ok) {
-    const detail = await upstream.text();
-    return jsonError(502, "Anthropic API error", detail);
+    console.error("Anthropic API error", upstream.status, await upstream.text());
+    return jsonError(502, "The advisor is not available right now. Please try again later.");
   }
 
   // Forward the SSE stream untouched.

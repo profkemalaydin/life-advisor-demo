@@ -1,0 +1,8 @@
+name = "life-advisor-demo"
+pages_build_output_dir = "public"
+compatibility_date = "2026-06-01"
+
+[[d1_databases]]
+binding = "LIMITS"
+database_name = "life-advisor-limits"
+database_id = "88f0de5f-29c1-44d0-a10a-fe6d420e2395"
